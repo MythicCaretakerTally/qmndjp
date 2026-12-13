@@ -1,0 +1,97 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[workspace]
+resolver = "2"
+members = [
+    "ironfix-example",
+    "ironfix-core",
+    "ironfix-dictionary",
+    "ironfix-tagvalue",
+    "ironfix-session",
+    "ironfix-store",
+    "ironfix-transport",
+    "ironfix-sofh",
+    "ironfix-fixp",
+    "ironfix-fast",
+    "ironfix-codegen",
+    "ironfix-codegen-check",
+    "ironfix-derive",
+    "ironfix-engine",
+]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+authors = ["Joaquin Bejar <jb@taunais.com>"]
+license = "MIT"
+repository = "https://github.com/joaquinbejar/IronFix"
+homepage = "https://github.com/joaquinbejar/IronFix"
+keywords = ["finance", "fix", "trading"]
+categories = ["finance", "data-structures"]
+
+[workspace.dependencies]
+# Internal crates
+ironfix-core = { path = "ironfix-core", version = "0.6.0" }
+ironfix-dictionary = { path = "ironfix-dictionary", version = "0.6.0" }
+ironfix-tagvalue = { path = "ironfix-tagvalue", version = "0.6.0" }
+ironfix-session = { path = "ironfix-session", version = "0.6.0" }
+ironfix-store = { path = "ironfix-store", version = "0.6.0" }
+ironfix-transport = { path = "ironfix-transport", version = "0.6.0" }
+ironfix-sofh = { path = "ironfix-sofh", version = "0.6.0" }
+ironfix-fixp = { path = "ironfix-fixp", version = "0.6.0" }
+ironfix-fast = { path = "ironfix-fast", version = "0.6.0" }
+ironfix-codegen = { path = "ironfix-codegen", version = "0.6.0" }
+ironfix-derive = { path = "ironfix-derive", version = "0.6.0" }
+ironfix-engine = { path = "ironfix-engine", version = "0.6.0" }
+
+# External dependencies
+thiserror = "2.0"
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+bytes = { version = "1.12", features = ["serde"] }
+smallvec = { version = "1.16", features = ["union", "const_generics"] }
+memchr = "2.8"
+arrayvec = { version = "0.7", features = ["serde"] }
+parking_lot = "0.13"
+crossbeam-channel = "0.5"
+crossbeam-queue = "0.3"
+tokio = { version = "1.54", features = ["full"] }
+tokio-util = { version = "0.7", features = ["codec"] }
+futures-util = { version = "0.3", features = ["sink"] }
+async-trait = "0.1"
+tracing = "0.1"
+num-traits = "0.2"
+num-derive = "0.5"
+rust_decimal = "1.43"
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+itoa = "1.0"
+quick-xml = "0.42"
+
+# TLS for ironfix-engine's optional `tls` feature (ADR-0009). Default
+# features off on both: no crypto provider is forced on a consumer (the
+# caller's ClientConfig / ServerConfig carries the provider), and rustls'
+# `logging` feature, which would pull in the `log` crate, stays off.
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["tls12"] }
+# Test-time certificates for the TLS tests (dev-dependency only).
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "ring"] }
+
+# SBE codec for the FIXP session messages (ironfix-fixp only). Approved by
+# ADR-0003; compatible 0.8 range, same author (joaquinbejar/IronSBE).
+ironsbe-core = "0.8"
+
+# Benchmark harness (dev-dependency only; never linked into a published library)
+criterion = { version = "0.8", features = ["html_reports"] }
+
+# Heap profiler used as a counting allocator by ironfix-dictionary's
+# zero-allocation test (dev-dependency only; never linked into a library)
+dhat = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release.build-override]
+opt-level = 3

@@ -1,0 +1,22 @@
+[package]
+name = "ironfix-codegen"
+description = "Build-time code generation for IronFix FIX protocol engine"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+ironfix-dictionary.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+# The generated views, enumerations and writers name these crates; the tests
+# compile the golden files against them and decode / encode real frames.
+ironfix-core.workspace = true
+ironfix-tagvalue.workspace = true
+rust_decimal.workspace = true
